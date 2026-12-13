@@ -1,0 +1,58 @@
+; Top Design: "MyLibrary1_lib:LNA:schematic"
+; Netlisted using Hierarchy Policy: "Standard"
+
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=yes TopDesignName="MyLibrary1_lib:LNA:schematic" DcopOutputNodeVoltages=yes DcopOutputPinCurrents=yes DcopOutputAllSweepPoints=no DcopOutputDcopType=0
+; Library Name: MyLibrary1_lib
+; Cell Name: bjt_pkg
+; View Name: schematic
+define bjt_pkg ( C  B  E ) 
+parameters  beta=160 
+"BJTM1":BJT1  N__2 N__1 N__0 Mode=1 Noise=yes 
+L:L2  N__0 E L=320 pH Noise=yes  
+C:C2  N__0 N__2 C=120 fF 
+L:L3  C N__2 L=320 pH Noise=yes  
+C:C1  N__0 N__1 C=120 fF 
+L:L1  B N__1 L=320 pH R=0.01 Ohm Noise=yes  
+model BJTM1 BJT NPN=1 PNP=0 Bf=beta Vaf=50 Ise=0.02e-12 Lateral=0 RbModel=0 Approxqb=1 
+end bjt_pkg
+
+bjt_pkg:Q1  N__6 N__2 0 beta=160 
+R:R1  N__10 N__9 R=56 kOhm Noise=yes 
+R:R2  N__8 N__10 R=590 Ohm Noise=yes 
+V_Source:SRC1  N__8 0 Type="V_DC" Vdc=5.0 V SaveCurrent=1 
+L:L1  N__9 N__2 L=470 nH Noise=yes  
+L:L2  N__10 N__6 L=470 nH Noise=yes  
+C:C1  N__1 N__2 C=0 pF 
+Port:Term1  N__4 0 Num=1 Z=50 Ohm Noise=yes 
+Port:Term2  N__3 0 Num=2 Z=50 Ohm Noise=yes 
+S_Param:SP1 CalcS=yes CalcY=no CalcZ=no GroupDelayAperture=1e-4 FreqConversion=no FreqConversionPort=1 StatusLevel=2 CalcNoise=no SortNoise=0 BandwidthForNoise=1.0 Hz DevOpPtLevel=0 SPSS_WSP=yes \
+SweepVar="freq" SweepPlan="SP1_stim" OutputPlan="SP1_Output" 
+
+SweepPlan: SP1_stim Start=100 MHz Stop=180.0 MHz Step=1 kHz 
+
+OutputPlan:SP1_Output \
+      Type="Output" \
+      UseEquationNestLevel=yes \
+      EquationNestLevel=2 \
+      UseSavedEquationNestLevel=yes \
+      SavedEquationNestLevel=2
+
+#load "python","LinearCollapse"
+Component Module="LinearCollapse" Type="ModelExtractor" NetworkRepresentation=2
+L:L3  N__4 N__1 L=1.0 nH notune{ 0.5 nH to 1.5 nH by 0.1 nH } opt{ 0.5 nH to 40 nH } Noise=yes  
+C:C3  N__1 0 C=1.0 pF opt{ 1 fF to 1000 fF } 
+C:C4  N__6 0 C=1.0 pF opt{ 1 fF to 1000 fF } 
+L:L4  N__6 N__3 L=1.0 nH opt{ 0.5 nH to 40 nH } Noise=yes  
+OptimGoal:OptimGoal1 Expr="dB(S(1,1))" SimInstanceName="SP1" Weight=1.0 \
+IndepVar[1]="freq" \
+SpecLimitLine[1]="OptimGoal1_limit1" 
+SpecLimitLine:"OptimGoal1_limit1" Type="LessThan" Max=-20 Weight=1.0 \
+IndepVar[1]="freq" IndepMin[1]=137M IndepMax[1]=140M 
+
+Optim:"Optim1" OptimType="hpVMO" ErrorForm="L2" SAProgressReport=0 MaxIters=25 P=2 DesiredError=0.0 StatusLevel=4 FinalAnalysis="SP1" NormalizeGoals=yes SetBestValues=yes SaveSolns=yes SaveGoals=yes SaveOptimVars=no UpdateDataset=yes SaveNominal=no SaveAllIterations=no UseAllOptVars=yes UseAllGoals=yes SaveCurrentEF=no InitialTempControlMode=0 SANumTrialsPerIter=10 NumShootsPerIter=20 SATempControlAlpha=0.8 CoranaSkip=0.0 EnableCockpit=yes NormalizeError=yes SaveAllTrials=no UseAdvTermCriteria=no CostRelativeTol=1.0e-8 LimitOfContSmallImprovement=5 
+
+OptimGoal:OptimGoal2 Expr="dB(S(2,2))" SimInstanceName="SP1" Weight=1.0 \
+IndepVar[1]="freq" \
+SpecLimitLine[1]="OptimGoal2_limit1" 
+SpecLimitLine:"OptimGoal2_limit1" Type="LessThan" Max=-20 Weight=1.0 \
+IndepVar[1]="freq" IndepMin[1]=137M IndepMax[1]=140M 

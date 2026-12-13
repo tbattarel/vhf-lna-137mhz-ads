@@ -1,0 +1,16 @@
+# Keysight ADS simulation datasets, annotations & logs
+data/
+*.ds
+*_data/
+dc_annotation/
+*.dds~
+*.cdslck
+simLog.*
+search_history.log
+saved.wrkstate
+sesslog*.txt
+netlist.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
